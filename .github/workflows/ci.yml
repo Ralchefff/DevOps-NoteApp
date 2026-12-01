@@ -54,7 +54,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y mariadb-client
 
-      
       - name: Create test database and user
         run: |
           mariadb -h 127.0.0.1 -P 3306 -u root -p"$DB_ROOT_PASSWORD" <<'SQL'
@@ -68,7 +67,6 @@ jobs:
         run: |
           mariadb -h 127.0.0.1 -P 3306 -u root -p"$DB_ROOT_PASSWORD" notes < init.sql
           mariadb -h 127.0.0.1 -P 3306 -u root -p"$DB_ROOT_PASSWORD" testing < init.sql
-
 
       - name: Check Python syntax
         run: python -m compileall -q app.py
@@ -84,21 +82,29 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
 
+    permissions:
+      id-token: write
+      contents: read
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Docker Hub Login
-        uses: docker/login-action@v3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USER }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Build and Push Docker Image
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and Push Docker Image to ECR
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USER }}/devops-noteapp:latest
-            ${{ secrets.DOCKERHUB_USER }}/devops-noteapp:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/devops-noteapp:latest
+            ${{ steps.login-ecr.outputs.registry }}/devops-noteapp:${{ github.sha }}
