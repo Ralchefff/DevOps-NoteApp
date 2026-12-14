@@ -31,4 +31,3 @@ This file documents the development process of my initial DevOps project.
 ### Next Steps
 * Deploy the application to a cloud VM.
 * Add monitoring and logging.
-
