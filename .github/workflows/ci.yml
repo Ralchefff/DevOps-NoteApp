@@ -145,5 +145,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ steps.login-ecr.outputs.registry }}/devops-noteapp:latest
-            ${{ steps.login-ecr.outputs.registry }}/devops-noteapp:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/notesapp:latest
+            ${{ steps.login-ecr.outputs.registry }}/notesapp:${{ github.sha }}
